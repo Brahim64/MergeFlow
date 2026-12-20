@@ -51,7 +51,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (!authConfigured) return <AuthMessage>Authentication is not configured. Set the Cognito environment variables to continue.</AuthMessage>;
+  if (!authConfigured) return <AuthMessage>Authentication is not configured. Set the Cognito user pool, client ID, managed login hostname and redirect URL.</AuthMessage>;
   if (status === 'loading') return <AuthMessage>Loading your session…</AuthMessage>;
   if (status === 'signedIn') return <>{children}</>;
 

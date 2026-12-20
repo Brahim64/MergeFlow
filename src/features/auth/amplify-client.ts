@@ -9,7 +9,13 @@ const domain = process.env.NEXT_PUBLIC_COGNITO_DOMAIN;
 const redirectUrl = process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL ??
   (process.env.NODE_ENV === 'development' ? 'http://localhost:3000/' : undefined);
 
-export const authConfigured = Boolean(userPoolId && userPoolClientId && domain && redirectUrl);
+// Cognito OAuth requires the managed login hostname, without a scheme or path.
+const validDomain = Boolean(
+  domain && /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(domain)
+    && !/^cognito-idp\./i.test(domain)
+);
+
+export const authConfigured = Boolean(userPoolId && userPoolClientId && validDomain && redirectUrl);
 
 if (authConfigured) {
   Amplify.configure({
