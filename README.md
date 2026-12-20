@@ -1,5 +1,15 @@
 # MergeFlow
 
+## Authentication
+
+MergeFlow uses Cognito managed login for email/password and Google sign-in. The PDF API verifies Cognito access tokens before reading uploads.
+
+Copy `.env.example` to `.env.local` and replace the values with your Cognito user pool ID, public app client ID and Cognito domain. The domain must contain only the hostname, without `https://` or a trailing slash. Use the exact callback URL for your local port.
+
+In the Cognito app client settings, enable the Cognito user pool and Google identity providers, the authorization code grant, and the `openid`, `email` and `profile` scopes. Add the same URL to the allowed callback and sign-out URLs. Use an app client without a client secret.
+
+For Amplify Hosting, set all four variables in the app's environment settings before rebuilding. Set `NEXT_PUBLIC_AUTH_REDIRECT_URL` to the deployed HTTPS origin with a trailing slash and add it to the Cognito app client's allowed URLs. Google must already be configured as an identity provider in that user pool.
+
 The interface uses shadcn/ui components and Tailwind CSS. Component source lives in `src/components/ui`, and theme tokens live in `src/app/globals.css`. The shadcn configuration is in `components.json`.
 
 A Next.js App Router workspace for generating personalized documents from a CSV and a PDF template. Each CSV record receives a copy of the template. The result downloads as one combined PDF.

@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FieldEditor } from '@/features/field-editor/field-editor';
 import { FileUpload } from '@/features/document-workspace/file-upload';
 import { useDocumentWorkspace } from '@/features/document-workspace/use-document-workspace';
+import { SignOutButton } from '@/features/auth/auth-gate';
 
 export default function Home() {
   const workspace = useDocumentWorkspace();
@@ -16,7 +17,10 @@ export default function Home() {
       <div className="flex items-center gap-3 text-xl font-semibold tracking-tight">
         <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Layers3 className="size-5" /></span> MergeFlow
       </div>
-      <Badge variant="outline"><span className="size-2 rounded-full bg-primary" /> Workspace</Badge>
+      <div className="flex items-center gap-3">
+        <Badge variant="outline" className="hidden sm:flex"><span className="size-2 rounded-full bg-primary" /> Workspace</Badge>
+        <SignOutButton />
+      </div>
     </header>
     <section className="py-10">
       <div className="flex items-center gap-2 text-xs font-semibold tracking-widest text-muted-foreground"><Sparkles className="size-4" /> DOCUMENT WORKSPACE</div>

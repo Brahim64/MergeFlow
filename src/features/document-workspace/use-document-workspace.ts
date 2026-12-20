@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { parseCsv } from '@/lib/csv';
 import type { FieldPlacement } from '@/lib/types';
 
@@ -36,7 +37,12 @@ export function useDocumentWorkspace() {
     try {
       const body = new FormData();
       body.set('csv', csv); body.set('pdf', pdf); body.set('mapping', JSON.stringify(fields));
-      const response = await fetch('/api/generate', { method: 'POST', body });
+      const session = await fetchAuthSession();
+      const token = session.tokens?.accessToken.toString();
+      if (!token) throw new Error('Please sign in again.');
+      const response = await fetch('/api/generate', {
+        method: 'POST', body, headers: { Authorization: 'Bearer ' + token },
+      });
       if (!response.ok) {
         const data = await response.json();
         throw new Error(data.error || 'Generation failed.');

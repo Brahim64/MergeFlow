@@ -1,9 +1,13 @@
 import { generateDocuments, InputError } from '@/features/document-generation/generate';
 import { PdfInputError } from '@/features/document-generation/pdf';
+import { verifyAccessToken } from '@/features/auth/verify-token';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
+  if (!await verifyAccessToken(request)) {
+    return Response.json({ error: 'Please sign in to generate documents.' }, { status: 401 });
+  }
   let form: FormData;
   try {
     form = await request.formData();
