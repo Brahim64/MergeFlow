@@ -10,6 +10,8 @@ In the Cognito app client settings, enable the Cognito user pool and Google iden
 
 For Amplify Hosting, set all four variables in the app's environment settings before rebuilding. Set `NEXT_PUBLIC_AUTH_REDIRECT_URL` to the deployed HTTPS origin with a trailing slash and add it to the Cognito app client's allowed URLs. Google must already be configured as an identity provider in that user pool.
 
+The included `amplify.yml` runs `scripts/prepare-amplify-env.mjs` before the Next.js build. It writes the four public authentication settings to `.env.production` and rejects an invalid managed login hostname. Commit these files and deploy the branch containing them. Set the variables in the Amplify environment used by that branch.
+
 The interface uses shadcn/ui components and Tailwind CSS. Component source lives in `src/components/ui`, and theme tokens live in `src/app/globals.css`. The shadcn configuration is in `components.json`.
 
 A Next.js App Router workspace for generating personalized documents from a CSV and a PDF template. Each CSV record receives a copy of the template. The result downloads as one combined PDF.
