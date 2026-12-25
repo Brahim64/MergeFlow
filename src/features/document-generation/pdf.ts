@@ -8,7 +8,7 @@ import type { DataRow, FieldPlacement } from '@/lib/types';
 export class PdfInputError extends Error {}
 
 // Each record gets a copy of every template page. Text is placed on page one.
-export async function generatePdf(template: Uint8Array, rows: DataRow[], fields: FieldPlacement[]) {
+export async function generatePdf(template: Uint8Array, rows: DataRow[], fields: FieldPlacement[], firstPageOnly = false) {
   let source: PDFDocument;
   try {
     source = await PDFDocument.load(template);
@@ -30,7 +30,7 @@ export async function generatePdf(template: Uint8Array, rows: DataRow[], fields:
   }
   const characterSets = new Map([...fonts].map(([name, font]) => [name, new Set(font.getCharacterSet())]));
   for (const [rowIndex, row] of rows.entries()) {
-    const pages = await output.copyPages(source, source.getPageIndices());
+    const pages = await output.copyPages(source, firstPageOnly ? [0] : source.getPageIndices());
     for (const page of pages) output.addPage(page);
     const first = pages[0];
     const box = first.getCropBox();

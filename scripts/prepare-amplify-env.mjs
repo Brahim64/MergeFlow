@@ -6,6 +6,18 @@ const keys = [
   'NEXT_PUBLIC_COGNITO_DOMAIN',
   'NEXT_PUBLIC_AUTH_REDIRECT_URL',
 ];
+const storageKeys = [
+  'NEXT_PUBLIC_COGNITO_IDENTITY_POOL_ID',
+  'NEXT_PUBLIC_DOCUMENTS_BUCKET',
+  'NEXT_PUBLIC_DOCUMENTS_BUCKET_REGION',
+];
+
+if (storageKeys.some(key => process.env[key]?.trim())) {
+  for (const key of storageKeys) {
+    if (!process.env[key]?.trim()) throw new Error('Missing Amplify storage variable: ' + key);
+  }
+  keys.push(...storageKeys);
+}
 
 for (const key of keys) {
   if (!process.env[key]?.trim()) throw new Error('Missing Amplify build variable: ' + key);

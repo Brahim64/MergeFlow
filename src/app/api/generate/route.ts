@@ -1,21 +1,25 @@
 import { generateDocuments, InputError } from '@/features/document-generation/generate';
 import { PdfInputError } from '@/features/document-generation/pdf';
 import { verifyAccessToken } from '@/features/auth/verify-token';
+import { readGenerationForm } from '@/features/document-generation/read-form';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
-  if (!await verifyAccessToken(request)) {
-    return Response.json({ error: 'Please sign in to generate documents.' }, { status: 401 });
+  const hasAuthorization = request.headers.has('authorization');
+  const user = hasAuthorization ? await verifyAccessToken(request) : null;
+  if (hasAuthorization && !user) {
+    return Response.json({ error: 'Your session is invalid. Please sign in again.' }, { status: 401 });
   }
   let form: FormData;
   try {
-    form = await request.formData();
-  } catch {
+    form = await readGenerationForm(request);
+  } catch (error) {
+    if (error instanceof InputError) return Response.json({ error: error.message }, { status: error.status });
     return Response.json({ error: 'Invalid multipart request.' }, { status: 400 });
   }
   try {
-    const bytes = await generateDocuments(form);
+    const bytes = await generateDocuments(form, Boolean(user));
     return new Response(new Uint8Array(bytes), {
       headers: {
         'Content-Type': 'application/pdf',

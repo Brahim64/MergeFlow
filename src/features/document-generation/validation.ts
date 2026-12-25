@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { fontNames } from '@/lib/fonts';
 
-export const MAX_CSV_BYTES = 5_000_000;
-export const MAX_PDF_BYTES = 15_000_000;
 export const MAX_RECORDS = 1000;
 
 export const placementSchema = z.array(z.object({

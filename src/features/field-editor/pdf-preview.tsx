@@ -25,7 +25,7 @@ export function PdfPreview({ preview, layout, fields, sample }: Props) {
       {status === 'ready' && fields.map(field => {
         const font = fontOptions.find(option => option.value === field.font) ?? fontOptions[0];
         return <div key={field.column}
-          className={'absolute touch-none cursor-move select-none overflow-hidden bg-emerald-100/70 text-emerald-950 ' + (layout.selected === field.column ? 'z-10 outline-2 outline-emerald-700' : 'outline outline-1 outline-dashed outline-emerald-600')}
+          className={'absolute touch-none cursor-move select-none overflow-hidden bg-indigo-100/75 text-slate-950 ' + (layout.selected === field.column ? 'z-10 outline-2 outline-indigo-700' : 'outline outline-1 outline-dashed outline-indigo-600')}
           style={{ left: field.x / page.width * 100 + '%', top: (page.height - field.y - field.height) / page.height * 100 + '%',
             width: field.width / page.width * 100 + '%', height: field.height / page.height * 100 + '%',
             fontSize: field.size * displayWidth / page.width, lineHeight: 1.2,
@@ -33,7 +33,7 @@ export function PdfPreview({ preview, layout, fields, sample }: Props) {
           title={field.column} onPointerDown={e => layout.start(e, field)} onPointerMove={layout.move}
           onPointerUp={layout.end} onPointerCancel={layout.end}>
           <span dir="auto" className="block overflow-hidden whitespace-pre-wrap [overflow-wrap:anywhere]">{sample[field.column] || field.column}</span>
-          <i data-resize className="absolute bottom-0 right-0 size-3 cursor-nwse-resize border border-white bg-emerald-700" aria-hidden="true" />
+          <i data-resize className="absolute bottom-0 right-0 size-3 cursor-nwse-resize border border-white bg-indigo-700" aria-hidden="true" />
         </div>;
       })}
     </div>

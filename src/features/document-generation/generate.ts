@@ -1,6 +1,7 @@
 import { parseCsv } from '@/lib/csv';
+import { GUEST_RECORD_LIMIT, MAX_CSV_BYTES, MAX_PDF_BYTES } from '@/lib/generation-limits';
 import { generatePdf } from './pdf';
-import { MAX_CSV_BYTES, MAX_PDF_BYTES, MAX_RECORDS, placementSchema } from './validation';
+import { MAX_RECORDS, placementSchema } from './validation';
 
 export class InputError extends Error {
   constructor(message: string, public readonly status = 400) {
@@ -9,7 +10,7 @@ export class InputError extends Error {
   }
 }
 
-export async function generateDocuments(form: FormData) {
+export async function generateDocuments(form: FormData, authenticated: boolean) {
   const csv = form.get('csv');
   const pdf = form.get('pdf');
   const mapping = form.get('mapping');
@@ -26,7 +27,7 @@ export async function generateDocuments(form: FormData) {
     throw new InputError(error instanceof Error ? error.message : 'Invalid CSV.');
   }
   const { columns, rows } = parsed;
-  if (rows.length > MAX_RECORDS) throw new InputError('A maximum of 1,000 records is supported per batch.');
+  if (authenticated && rows.length > MAX_RECORDS) throw new InputError('A maximum of 1,000 records is supported per batch.');
   let fields: ReturnType<typeof placementSchema.parse>;
   try {
     fields = placementSchema.parse(JSON.parse(mapping));
@@ -34,5 +35,6 @@ export async function generateDocuments(form: FormData) {
     throw new InputError('Invalid field placements.');
   }
   if (fields.some(field => !columns.includes(field.column))) throw new InputError('A mapped column is missing from the CSV.');
-  return generatePdf(new Uint8Array(await pdf.arrayBuffer()), rows, fields);
+  const records = authenticated ? rows : rows.slice(0, GUEST_RECORD_LIMIT);
+  return generatePdf(new Uint8Array(await pdf.arrayBuffer()), records, fields, !authenticated);
 }
